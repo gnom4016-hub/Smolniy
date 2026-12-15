@@ -64,7 +64,7 @@ var PRODUCTS = [
     id: 'kostyum-elochka',
     name: 'Классический мужской костюм из итальянской шерсти «елочка»',
     cat: 'Костюмы',
-    price: 12700,
+    price: 47700,
     fabric: ['#26365E', '#111B38'],
     variants: [
       {
@@ -75,13 +75,13 @@ var PRODUCTS = [
                  'assets/products/suit-pants.jpg', 'assets/products/suit-detail.jpg']
       },
       {
-        name: 'Только пиджак',
+        name: 'Пиджак',
         price: 35000,
         parts: ['Пиджак'],
         photos: ['assets/products/suit-jacket.jpg', 'assets/products/suit-detail.jpg']
       },
       {
-        name: 'Только брюки',
+        name: 'Брюки',
         price: 12700,
         parts: ['Брюки'],
         photos: ['assets/products/suit-pants.jpg', 'assets/products/suit-detail.jpg']

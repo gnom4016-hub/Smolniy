@@ -26,9 +26,7 @@
   }
   function unit(p, name) { var o = opts(p); return o && name ? (o[colorIdx(p, name)].price || p.price) : p.price; }
   function priceText(p) {
-    if (!p.variants) return money(p.price);
-    var m = Math.min.apply(null, p.variants.map(function (v) { return v.price; }));
-    return 'от ' + money(m);
+    return money(p.price);
   }
   function visual(p, idx, ci) {
     idx = idx || 0;
