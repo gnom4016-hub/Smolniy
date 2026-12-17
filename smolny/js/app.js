@@ -436,12 +436,11 @@
     if (!cart.length) return;
     var text = orderText();
     $('#orderText').textContent = text;
-    $('#orderTg').href = tgUrl;
     copy(text);
     closeCart();
     $('#orderModal').classList.add('open');
     document.body.classList.add('locked');
-    $('#orderTg').focus();
+    var first = $('#orderModal .contact'); if (first) first.focus();
   };
   $('#orderCopy').onclick = function () {
     copy($('#orderText').textContent);
@@ -455,7 +454,24 @@
   $('#orderModal').addEventListener('click', function (e) { if (e.target === this) closeOrder(); });
 
   /* ссылки «написать в Telegram» */
-  $('#tgLink').href = tgUrl;
+  var ICONS = {
+    tg: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.3 18.7 19c-.2 1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.4-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.3 12.8l-4.8-1.5c-1-.3-1-1 .2-1.5l18.8-7.2c.9-.3 1.6.2 1.4 1.7z"/></svg>',
+    ig: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r=".8" fill="currentColor"/></svg>',
+    mx: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3.5c-4.7 0-8.5 3.4-8.5 7.6 0 2.4 1.2 4.5 3.2 5.9L6 20.5l3.6-1.8c.8.2 1.6.3 2.4.3 4.7 0 8.5-3.4 8.5-7.6S16.7 3.5 12 3.5z"/></svg>'
+  };
+  var CONTACTS = [
+    { name: 'Telegram', note: '@' + SHOP.telegram, url: tgUrl, icon: ICONS.tg },
+    { name: 'Instagram', note: '@smolnyru', url: SHOP.instagram, icon: ICONS.ig },
+    { name: 'Max', note: 'Написать в Max', url: SHOP.max, icon: ICONS.mx }
+  ];
+  $$('[data-contacts]').forEach(function (box) {
+    box.innerHTML = CONTACTS.map(function (c) {
+      return '<a class="contact" href="' + esc(c.url) + '" target="_blank" rel="noopener">' +
+        '<span class="contact__ic">' + c.icon + '</span>' +
+        '<span class="contact__tx"><b>' + esc(c.name) + '</b><small>' + esc(c.note) + '</small></span>' +
+        '<span class="contact__go" aria-hidden="true">→</span></a>';
+    }).join('');
+  });
   $$('[data-tg]').forEach(function (a) { a.href = tgUrl; a.target = '_blank'; a.rel = 'noopener'; });
 
   /* =======================================================
