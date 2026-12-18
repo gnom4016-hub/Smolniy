@@ -706,3 +706,45 @@ img[src$=".webp"]{
   .card__frame::before,.gallery__main::before{inset:7px}
   .pd__price{font-size:28px}
 }
+
+
+/* =========================================================
+   ТЁМНАЯ ТЕМА: карточки и фото остаются светлыми,
+   как в светлой теме (светлая «витрина» на тёмном сайте)
+   ========================================================= */
+:root:not([data-theme="light"]) .card,
+:root:not([data-theme="light"]) .gallery,
+:root:not([data-theme="light"]) .line__img{
+  --text:#101C42; --muted:#5C668A; --line:rgba(16,28,66,.18);
+  --accent:#8C6A2C; --accent-ink:#F3EDE2;
+  --card-surface:linear-gradient(180deg,#FFFDF8 0%,#F2EBDD 100%);
+  --card-media:
+    radial-gradient(ellipse 72% 58% at 50% 44%,rgba(255,253,248,.95) 0%,rgba(255,253,248,0) 72%),
+    radial-gradient(ellipse 60% 14% at 50% 90%,rgba(16,28,66,.16) 0%,rgba(16,28,66,0) 100%),
+    linear-gradient(160deg,#EFE6D5 0%,#DCCFB6 100%);
+  --cut-shadow:drop-shadow(0 14px 12px rgba(16,28,66,.28));
+  --corner:rgba(140,106,44,.85);
+  --raise:#E2D8C4;
+}
+:root:not([data-theme="light"]) .card{
+  color:#101C42;
+  border-color:rgba(16,28,66,.14);
+  box-shadow:0 14px 34px -18px rgba(0,0,0,.65);
+}
+:root:not([data-theme="light"]) .card:hover{
+  border-color:#C39B5E;
+  box-shadow:0 18px 38px -18px rgba(0,0,0,.75),0 0 0 1px rgba(227,196,142,.35);
+}
+:root:not([data-theme="light"]) .card .card__name{color:#101C42}
+:root:not([data-theme="light"]) .card .card__price{
+  background:#17264D;color:#FFF9EF;border-color:#17264D;
+}
+:root:not([data-theme="light"]) .gallery__main,
+:root:not([data-theme="light"]) .thumb{
+  --card-media:
+    radial-gradient(ellipse 72% 58% at 50% 44%,rgba(255,253,248,.95) 0%,rgba(255,253,248,0) 72%),
+    radial-gradient(ellipse 60% 14% at 50% 90%,rgba(16,28,66,.16) 0%,rgba(16,28,66,0) 100%),
+    linear-gradient(160deg,#EFE6D5 0%,#DCCFB6 100%);
+}
+:root:not([data-theme="light"]) .thumb{--cut-shadow:drop-shadow(0 14px 12px rgba(16,28,66,.28));--corner:rgba(140,106,44,.85)}
+:root:not([data-theme="light"]) .thumb.on{border-color:#C39B5E}
