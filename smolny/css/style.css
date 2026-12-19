@@ -748,3 +748,28 @@ img[src$=".webp"]{
 }
 :root:not([data-theme="light"]) .thumb{--cut-shadow:drop-shadow(0 14px 12px rgba(16,28,66,.28));--corner:rgba(140,106,44,.85)}
 :root:not([data-theme="light"]) .thumb.on{border-color:#C39B5E}
+
+
+/* =========================================================
+   БЕЛЫЙ ФОН КАРТОЧЕК И ФОТО (обе темы)
+   ========================================================= */
+:root,
+[data-theme="light"],
+:root:not([data-theme="light"]) .card,
+:root:not([data-theme="light"]) .gallery,
+:root:not([data-theme="light"]) .thumb,
+:root:not([data-theme="light"]) .line__img{
+  --card-surface:#FFFFFF;
+  --card-media:#FFFFFF;
+  --cut-shadow:drop-shadow(0 10px 10px rgba(16,28,66,.18));
+}
+.card,
+:root:not([data-theme="light"]) .card,
+[data-theme="light"] .card{background:#FFFFFF}
+.card__body{background:#FFFFFF}
+.card__frame,.gallery__main,.thumb,.line__img{background:#FFFFFF}
+
+
+/* рамки с уголками на фото убраны — остаётся только белый фон */
+.card__frame::before,.gallery__main::before,
+.card::after{display:none!important}
