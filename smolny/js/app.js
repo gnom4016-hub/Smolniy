@@ -11,6 +11,13 @@
   var money = function (n) { return n.toLocaleString('ru-RU') + ' ' + SHOP.currency; };
   var find = function (id) { for (var i = 0; i < PRODUCTS.length; i++) if (PRODUCTS[i].id === id) return PRODUCTS[i]; };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var productId = document.body.dataset.product;
+  var root = productId ? '../../' : '';
+  var local = location.protocol === 'file:';
+  var home = root + (local ? 'index.html' : '');
+  function productUrl(id) {
+    return root + 'product/' + encodeURIComponent(id) + '/' + (local ? 'index.html' : '');
+  }
   var tgUrl = 'https://t.me/' + SHOP.telegram;
 
   /* ---------- изображение товара с запасным вариантом ---------- */
@@ -32,7 +39,7 @@
     idx = idx || 0;
     var s = src(p, ci), f = s.fabric || p.fabric;
     if (s.photos && s.photos[idx]) {
-      return '<img src="' + esc(s.photos[idx]) + '" alt="' + esc(p.name + (opts(p) ? ', ' + s.name : '')) + '" loading="lazy" ' +
+      return '<img src="' + esc(root + s.photos[idx]) + '" alt="' + esc(p.name + (opts(p) ? ', ' + s.name : '')) + '" loading="lazy" ' +
         'data-fb="' + esc(f[0]) + '|' + esc(f[1]) + '">';
     }
     return fabric(f, idx);
@@ -40,7 +47,7 @@
   function fabric(f, idx) {
     var a = [155, 35, 105, 200][(idx || 0) % 4];
     return '<div class="fabric" style="background:linear-gradient(' + a + 'deg,' + f[0] + ',' + f[1] + ' 78%)"></div>' +
-      '<div class="fabric__mark"><img src="assets/crest-gold.png" alt=""></div>';
+      '<div class="fabric__mark"><img src="' + root + 'assets/crest-gold.png" alt=""></div>';
   }
   /* если фото не загрузилось — подставляем фактуру */
   function hookImages(root) {
@@ -49,7 +56,7 @@
         var c = img.getAttribute('data-fb').split('|');
         var wrap = img.parentNode;
         wrap.innerHTML = '<div class="fabric" style="background:linear-gradient(155deg,' + c[0] + ',' + c[1] + ' 78%)"></div>' +
-          '<div class="fabric__mark"><img src="assets/crest-gold.png" alt=""></div>';
+          '<div class="fabric__mark"><img src="' + root + 'assets/crest-gold.png" alt=""></div>';
       };
     });
   }
@@ -81,7 +88,7 @@
       : 'Коллекция скоро появится. Напишите нам в Telegram — расскажем о новинках первыми.';
     $('#filters').hidden = PRODUCTS.length < 2;
     $('#grid').innerHTML = list.map(function (p, i) {
-      return '<a class="card" href="#/product/' + p.id + '" style="animation-delay:' + (i * 45) + 'ms">' +
+      return '<a class="card" href="' + productUrl(p.id) + '" style="animation-delay:' + (i * 45) + 'ms">' +
         '<div class="card__frame">' + visual(p, 0) +
         '<span class="card__peek">Посмотреть вещь</span></div>' +
         '<div class="card__body"><div><div class="card__name">' + esc(p.name) + '</div>' +
@@ -91,7 +98,7 @@
     hookImages($('#grid'));
   }
 
-  $('#filters').addEventListener('click', function (e) {
+  if (!productId) $('#filters').addEventListener('click', function (e) {
     var b = e.target.closest('.chip'); if (!b) return;
     activeCat = b.dataset.cat; drawFilters(); drawGrid();
   });
@@ -158,7 +165,7 @@
     if (!also.length) also = PRODUCTS.filter(function (x) { return x.id !== p.id; }).slice(0, 3);
     $('#also').innerHTML = '<hr class="rule"><h2 class="h2">К этой вещи</h2><div class="grid">' +
       also.map(function (x) {
-        return '<a class="card" href="#/product/' + x.id + '">' +
+        return '<a class="card" href="' + productUrl(x.id) + '">' +
           '<div class="card__frame">' + visual(x, 0) + '<span class="card__peek">Посмотреть вещь</span></div>' +
           '<div class="card__body"><div><div class="card__name">' + esc(x.name) + '</div>' +
           '<div class="card__cat">' + esc(x.cat) + dots(x) + '</div></div>' +
@@ -289,37 +296,36 @@
     });
   }
 
-  $('#sbAdd').onclick = function () { if (current) add(current, size, qty, opts(current) ? opts(current)[ci].name : ''); };
-
-  /* ---------- адрес вида #/product/shinel ---------- */
-  function route() {
-    var m = location.hash.match(/#\/product\/([\w-]+)/);
-    var p = m && find(m[1]);
-    if (p) {
-      drawProduct(p);
-      $('#product').classList.add('open');
-      document.body.classList.add('locked');
-      $('#product').scrollTop = 0;
-      document.title = p.name + ' — СМОЛЬНЫЙ';
-    } else {
-      $('#product').classList.remove('open');
-      $('#stickybuy').classList.remove('show');
-      if (!$('#drawer').classList.contains('open')) document.body.classList.remove('locked');
-      current = null;
-      document.title = 'СМОЛЬНЫЙ — Сделано в Великой России';
-    }
-  }
-  window.addEventListener('hashchange', route);
-  $('#back').onclick = function () {
-    if (history.length > 1) history.back(); else location.hash = '#collection';
+  if (productId) $('#sbAdd').onclick = function () {
+    if (current) add(current, size, qty, opts(current) ? opts(current)[ci].name : '');
   };
+
+  // Старые ссылки из соцсетей и закладок.
+  function legacyProduct() {
+    var m = location.hash.match(/^#\/product\/([\w-]+)\/?(?:\?.*)?$/);
+    if (!m || !find(m[1])) return;
+    var target = new URL(productUrl(m[1]), location.href);
+    target.search = location.search;
+    location.replace(target.href);
+  }
+  window.addEventListener('hashchange', legacyProduct);
 
   /* =======================================================
      КОРЗИНА
      ======================================================= */
   var cart = [];
-  try { cart = JSON.parse(localStorage.getItem('smolny_cart') || '[]'); } catch (e) { cart = []; }
-  cart = cart.filter(function (l) { return find(l.id); });
+  function readCart() {
+    var stored;
+    try { stored = JSON.parse(localStorage.getItem('smolny_cart') || '[]'); } catch (e) { return; }
+    cart = Array.isArray(stored) ? stored.filter(function (l) { return l && find(l.id); }) : [];
+  }
+  readCart();
+  window.addEventListener('pageshow', function (e) {
+    if (e.persisted) { readCart(); drawCart(); }
+  });
+  window.addEventListener('storage', function (e) {
+    if (e.key === 'smolny_cart') { readCart(); drawCart(); }
+  });
 
   function save() {
     try { localStorage.setItem('smolny_cart', JSON.stringify(cart)); } catch (e) { }
@@ -337,7 +343,7 @@
 
   function drawCart() {
     var count = cart.reduce(function (a, l) { return a + l.n; }, 0);
-    [$('#badge'), $('#badge2')].forEach(function (b) {
+    $$('#badge, #badge2').forEach(function (b) {
       b.textContent = count; b.classList.toggle('on', count > 0);
     });
 
@@ -348,7 +354,7 @@
         '<p>Пока пусто. Начните с коллекции сезона.</p>' +
         '<button class="btn btn--ghost" id="goShop">Открыть коллекцию</button></div>';
       $('#foot').hidden = true;
-      $('#goShop').onclick = function () { closeCart(); location.hash = '#collection'; };
+      $('#goShop').onclick = function () { closeCart(); location.href = home + '#collection'; };
       return;
     }
 
@@ -384,7 +390,7 @@
   });
 
   function bump() {
-    [$('#badge'), $('#badge2')].forEach(function (b) {
+    $$('#badge, #badge2').forEach(function (b) {
       b.style.transform = 'scale(1.35)';
       setTimeout(function () { b.style.transform = ''; }, 200);
     });
@@ -396,10 +402,10 @@
   }
   function closeCart() {
     $('#drawer').classList.remove('open'); $('#scrim').classList.remove('open');
-    if (!$('#product').classList.contains('open')) document.body.classList.remove('locked');
+    if (!productId) document.body.classList.remove('locked');
   }
-  $('#cartBtn').onclick = openCart;
-  $('#cartBtn2').onclick = openCart;
+  if ($('#cartBtn')) $('#cartBtn').onclick = openCart;
+  if ($('#cartBtn2')) $('#cartBtn2').onclick = openCart;
   $('#cartClose').onclick = closeCart;
   $('#scrim').onclick = closeCart;
 
@@ -448,7 +454,7 @@
   };
   function closeOrder() {
     $('#orderModal').classList.remove('open');
-    if (!$('#product').classList.contains('open')) document.body.classList.remove('locked');
+    if (!productId) document.body.classList.remove('locked');
   }
   $('#orderClose').onclick = closeOrder;
   $('#orderModal').addEventListener('click', function (e) { if (e.target === this) closeOrder(); });
@@ -480,11 +486,11 @@
   function openSize() { $('#sizeModal').classList.add('open'); document.body.classList.add('locked'); $('#sizeClose').focus(); }
   function closeSize() {
     $('#sizeModal').classList.remove('open');
-    if (!$('#product').classList.contains('open') && !$('#drawer').classList.contains('open')) document.body.classList.remove('locked');
+    if (!productId && !$('#drawer').classList.contains('open')) document.body.classList.remove('locked');
   }
   $('#sizeClose').onclick = closeSize;
-  $('#sizeOpen').onclick = openSize;
-  $('#sizeOpen2').onclick = openSize;
+  if ($('#sizeOpen')) $('#sizeOpen').onclick = openSize;
+  if ($('#sizeOpen2')) $('#sizeOpen2').onclick = openSize;
   $('#sizeModal').addEventListener('click', function (e) { if (e.target === this) closeSize(); });
 
   /* =======================================================
@@ -499,13 +505,14 @@
     var m = document.querySelector('meta[name="theme-color"]');
     if (m) m.setAttribute('content', dark ? '#0A1330' : '#F3EDE2');
     var b = $('#themeBtn');
+    if (!b) return;
     b.setAttribute('aria-label', dark ? 'Светлая тема' : 'Тёмная тема');
     b.title = dark ? 'Светлая тема' : 'Тёмная тема';
     $('#themeIcon').innerHTML = dark
       ? '<path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/>'
       : '<circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.6M12 19.4V22M2 12h2.6M19.4 12H22M4.9 4.9l1.9 1.9M17.2 17.2l1.9 1.9M19.1 4.9l-1.9 1.9M6.8 17.2l-1.9 1.9"/>';
   }
-  $('#themeBtn').onclick = function () {
+  if ($('#themeBtn')) $('#themeBtn').onclick = function () {
     dark = !dark; applyTheme();
     try { localStorage.setItem('smolny_theme', dark ? 'dark' : 'light'); } catch (e) { }
   };
@@ -513,7 +520,7 @@
   /* =======================================================
      МЕНЮ, УВЕДОМЛЕНИЕ, КЛАВИАТУРА
      ======================================================= */
-  $('#burger').onclick = function () {
+  if ($('#burger')) $('#burger').onclick = function () {
     var open = $('#nav').classList.toggle('open');
     this.setAttribute('aria-expanded', open);
   };
@@ -535,7 +542,7 @@
     if ($('#orderModal').classList.contains('open')) return closeOrder();
     if ($('#sizeModal').classList.contains('open')) return closeSize();
     if ($('#drawer').classList.contains('open')) return closeCart();
-    if ($('#product').classList.contains('open')) $('#back').click();
+    if (productId) $('#back').click();
   });
 
   /* битая картинка не должна рисовать рамку-заглушку браузера */
@@ -544,11 +551,16 @@
     if (t && t.tagName === 'IMG' && !t.hasAttribute('data-fb')) t.style.visibility = 'hidden';
   }, true);
 
-  $('#year').textContent = new Date().getFullYear();
-
-  /* ---------- старт ---------- */
-  drawFilters();
-  drawGrid();
+  legacyProduct();
+  if (productId) {
+    var item = find(productId);
+    if (item) drawProduct(item);
+    else location.replace(home + '#collection');
+    if (local) $('#back').href = home + '#collection';
+  } else {
+    $('#year').textContent = new Date().getFullYear();
+    drawFilters();
+    drawGrid();
+  }
   drawCart();
-  route();
 })();

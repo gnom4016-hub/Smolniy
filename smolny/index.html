@@ -4,9 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0A1330">
-<title>СМОЛЬНЫЙ — Сделано в Великой России</title>
-<meta name="description" content="Пальто, костюмы и трикотаж из русской шерсти и кашемира. Ограниченные тиражи.">
-
+<script>
+try {
+  if (localStorage.getItem('smolny_theme') === 'light') {
+    document.documentElement.dataset.theme = 'light';
+    document.querySelector('meta[name="theme-color"]').content = '#F3EDE2';
+  }
+} catch (e) {}
+</script>
+<noscript><style>#themeBtn,.icon--cart,#burger,#sizeOpen,#sizeOpen2,[data-tg]{display:none!important}</style></noscript>
+<!-- SEO:begin -->
+<title>Смольный — мужские костюмы и трикотажные поло</title>
+<meta name="description" content="Коллекция мужской одежды «Смольный». Трикотажные поло с длинным рукавом и шерстяные костюмы. Выбор размера и бесплатная доставка по России.">
+<link rel="canonical" href="https://smolnyvtk.vercel.app/">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Смольный">
+<meta property="og:title" content="Смольный — мужские костюмы и трикотажные поло">
+<meta property="og:description" content="Коллекция мужской одежды «Смольный». Трикотажные поло с длинным рукавом и шерстяные костюмы. Выбор размера и бесплатная доставка по России.">
+<meta property="og:url" content="https://smolnyvtk.vercel.app/">
+<meta property="og:image" content="https://smolnyvtk.vercel.app/assets/logo-gold.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Смольный","url":"https://smolnyvtk.vercel.app/","inLanguage":"ru"}</script>
+<!-- SEO:end -->
 <link rel="icon" href="assets/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -53,10 +72,10 @@
   <div class="hero__inner">
     <img src="assets/logo-gold.png" alt="Смольный. Сделано в Великой России" class="hero__logo only-dark">
     <img src="assets/logo-dark.png" alt="Смольный. Сделано в Великой России" class="hero__logo only-light">
-    <p class="hero__text">
-      Пальто, костюмы и трикотаж из русской шерсти и кашемира.
-      Каждая вещь — ограниченным тиражом.
-    </p>
+    <h1 class="hero__text">
+      Мужские костюмы и трикотаж «Смольный»
+    </h1>
+    <p class="hero__text hero__note">Каждая вещь — ограниченным тиражом.</p>
     <div class="hero__cta">
       <a href="#collection" class="btn btn--fill">Смотреть коллекцию</a>
       <a href="#contacts" class="btn btn--ghost">Написать в Telegram</a>
@@ -92,7 +111,23 @@
     </div>
     <div class="filters" id="filters"></div>
   </div>
-  <div class="grid" id="grid"></div>
+  <div class="grid" id="grid"><!-- GRID:begin -->
+<a class="card" href="product/polo-gray/">
+  <div class="card__frame"><img src="assets/products/polo-gray-1.webp" alt="Трикотажное поло «Смольный», серый" loading="lazy"><span class="card__peek">Посмотреть вещь</span></div>
+  <div class="card__body"><div><div class="card__name">Трикотажное поло «Смольный», серый</div><div class="card__cat">Трикотаж</div></div>
+  <div class="card__price">7 000 ₽</div></div>
+</a>
+<a class="card" href="product/polo-sand/">
+  <div class="card__frame"><img src="assets/products/polo-sand-1.webp" alt="Трикотажное поло «Смольный», песочный" loading="lazy"><span class="card__peek">Посмотреть вещь</span></div>
+  <div class="card__body"><div><div class="card__name">Трикотажное поло «Смольный», песочный</div><div class="card__cat">Трикотаж</div></div>
+  <div class="card__price">7 000 ₽</div></div>
+</a>
+<a class="card" href="product/kostyum-elochka/">
+  <div class="card__frame"><img src="assets/products/suit-full.webp" alt="Классический мужской костюм из шерсти «елочка»" loading="lazy"><span class="card__peek">Посмотреть вещь</span></div>
+  <div class="card__body"><div><div class="card__name">Классический мужской костюм из шерсти «елочка»</div><div class="card__cat">Костюмы</div></div>
+  <div class="card__price">47 700 ₽</div></div>
+</a>
+<!-- GRID:end --></div>
   <p class="empty" id="empty" hidden>В этой категории пока пусто. Выберите другую.</p>
 </section>
 
@@ -152,32 +187,6 @@
   </div>
 </footer>
 
-<!-- ======================= ЭКРАН ТОВАРА ======================= -->
-<div class="product" id="product" role="dialog" aria-modal="true" aria-label="Карточка товара">
-  <div class="product__bar">
-    <button class="back" id="back">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M15 5l-7 7 7 7"/></svg>
-      <span>В коллекцию</span>
-    </button>
-    <img src="assets/crest-gold.png" alt="" class="only-dark" width="22" height="26">
-    <img src="assets/crest-dark.png" alt="" class="only-light" width="22" height="26">
-    <button class="icon icon--cart" id="cartBtn2" aria-label="Корзина">
-      <svg viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg>
-      <em class="badge" id="badge2">0</em>
-    </button>
-  </div>
-  <div class="product__grid" id="productBody"></div>
-  <div class="also" id="also"></div>
-  <div class="stickybuy" id="stickybuy">
-    <div>
-      <div class="stickybuy__name" id="sbName"></div>
-      <div class="stickybuy__price" id="sbPrice"></div>
-    </div>
-    <button class="btn btn--fill" id="sbAdd">В корзину</button>
-  </div>
-</div>
-
-<!-- ======================= КОРЗИНА ======================= -->
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Корзина">
   <div class="drawer__top">
