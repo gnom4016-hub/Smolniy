@@ -773,3 +773,11 @@ img[src$=".webp"]{
 /* рамки с уголками на фото убраны — остаётся только белый фон */
 .card__frame::before,.gallery__main::before,
 .card::after{display:none!important}
+
+/* Заголовок коллекции и отдельные страницы товаров */
+h1.hero__text{font-weight:400;text-wrap:balance}
+.hero__text.hero__note{margin-top:4px}
+.product__bar .back{min-width:0}
+.product__grid > *{min-width:0}
+.product__bar .badge{top:-3px;right:-3px}
+.pd__name,.acc__panel dd{overflow-wrap:anywhere}
